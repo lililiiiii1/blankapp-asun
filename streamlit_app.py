@@ -2,127 +2,279 @@ import streamlit as st
 import pandas as pd
 import numpy as np
 
-# ========== 텍스트 요소 ==========
+# 페이지 설정
+st.set_page_config(page_title="2026년 4대보험료율 조회", layout="wide")
 
-st.title("🎈 My new app")  # [1] 페이지의 제목 - 가장 큰 헤더
+st.title("💼 2026년 4대보험료율 조회")
+st.write("2026년 기준 국민연금, 건강보험, 장기요양보험, 고용보험, 산재보험 보험료율을 확인하세요.")
 
-st.header("Welcome to Streamlit")  # [2] 헤더 - 섹션별로 사용 가능
+st.divider()
 
-st.subheader("This is a subheader")  # [3] 서브헤더 - 헤더보다 작은 크기
+# ========== 전체 요약 ==========
+st.subheader("📋 2026년 4대보험료율 전체 요약")
 
-st.write(
-    "Let's start building! For help and inspiration, head over to [docs.streamlit.io](https://docs.streamlit.io/)."
-)  # [4] 일반 텍스트와 마크다운 렌더링 - 가장 많이 사용되는 요소
+summary_data = {
+    "보험 종류": ["국민연금", "건강보험", "장기요양보험", "고용보험 (실업급여)", "고용보험 (고용안정)"],
+    "보험료율": ["9.5%", "7.19%", "0.9448%", "0.9% (근로자, 사업주)", "0.25~0.85% (사업주만)"],
+    "근로자 부담": ["4.75%", "3.595%", "0.4724%", "0.9%", "없음"],
+    "사업장 부담": ["4.75%", "3.595%", "0.4724%", "0.9%", "0.25~0.85%"]
+}
 
-st.text("This is plain text without markdown rendering")  # [5] 순수 텍스트 - 마크다운이 적용되지 않음
+summary_df = pd.DataFrame(summary_data)
+st.dataframe(summary_df, use_container_width=True, hide_index=True)
 
-st.markdown("### Custom Markdown\nThis supports **bold**, *italic*, and `code`")  # [6] 마크다운 형식 지원
+st.divider()
 
-st.caption("This is a small caption text")  # [7] 작은 크기의 캡션 텍스트
+# ========== 네비게이션 ==========
+page = st.selectbox("보험 종류를 선택하세요:", 
+                    ["국민연금", "건강보험", "장기요양보험", "고용보험", "산재보험"])
 
-# ========== 데이터 표시 요소 ==========
+# ========== 국민연금 ==========
+if page == "국민연금":
+    st.header("🏛️ 국민연금")
+    st.markdown("""
+    **2026년 국민연금료율**
+    - **보험료율: 9.5%** (소득 대비)
+    - **근로자 부담: 4.75%**
+    - **사업장 부담: 4.75%**
+    """)
+    
+    # 계산기
+    st.subheader("💰 국민연금료 계산기")
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        monthly_income = st.number_input("월 소득 (원):", min_value=0, value=3000000, step=100000)
+    
+    with col2:
+        st.write("")
+    
+    total_rate = 0.095
+    worker_rate = 0.0475
+    employer_rate = 0.0475
+    
+    total_fee = monthly_income * total_rate
+    worker_fee = monthly_income * worker_rate
+    employer_fee = monthly_income * employer_rate
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("근로자 부담금", f"₩{worker_fee:,.0f}")
+    with col2:
+        st.metric("사업장 부담금", f"₩{employer_fee:,.0f}")
+    with col3:
+        st.metric("총 부담금", f"₩{total_fee:,.0f}")
+    
+    st.success(f"💰 **월 총 보험료 부담금: ₩{total_fee:,.0f}**")
 
-st.divider()  # [8] 구분선 - 섹션 분리
+# ========== 건강보험 ==========
+elif page == "건강보험":
+    st.header("🏥 건강보험")
+    st.markdown("""
+    **2026년 건강보험료율**
+    - **보험료율: 7.19%** (소득 대비)
+    - **근로자 부담: 3.595%**
+    - **사업장 부담: 3.595%**
+    """)
+    
+    # 계산기
+    st.subheader("💰 건강보험료 계산기")
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        monthly_income = st.number_input("월 소득 (원):", min_value=0, value=3000000, step=100000, key="health_income")
+    
+    with col2:
+        st.write("")
+    
+    total_rate = 0.0719
+    worker_rate = 0.03595
+    employer_rate = 0.03595
+    
+    total_fee = monthly_income * total_rate
+    worker_fee = monthly_income * worker_rate
+    employer_fee = monthly_income * employer_rate
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("근로자 부담금", f"₩{worker_fee:,.0f}")
+    with col2:
+        st.metric("사업장 부담금", f"₩{employer_fee:,.0f}")
+    with col3:
+        st.metric("총 부담금", f"₩{total_fee:,.0f}")
+    
+    st.success(f"💰 **월 총 보험료 부담금: ₩{total_fee:,.0f}**")
 
-# 예제 데이터 생성
-df = pd.DataFrame({
-    'Name': ['Alice', 'Bob', 'Charlie', 'David'],
-    'Age': [25, 30, 35, 28],
-    'Salary': [50000, 60000, 75000, 55000]
-})
+# ========== 장기요양보험 ==========
+elif page == "장기요양보험":
+    st.header("🏥 장기요양보험")
+    st.markdown("""
+    **2026년 장기요양보험료율**
+    - **보험료율: 소득 대비 0.9448%**
+    - **근로자 부담: 0.4724%**
+    - **사업장 부담: 0.4724%**
+    
+    ℹ️ 건강보험료를 기준으로 산정됩니다.
+    """)
+    
+    # 계산기
+    st.subheader("💰 장기요양보험료 계산기")
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        monthly_income = st.number_input("월 소득 (원):", min_value=0, value=3000000, step=100000, key="longterm_income")
+    
+    with col2:
+        st.write("")
+    
+    total_rate = 0.009448
+    worker_rate = 0.004724
+    employer_rate = 0.004724
+    
+    total_fee = monthly_income * total_rate
+    worker_fee = monthly_income * worker_rate
+    employer_fee = monthly_income * employer_rate
+    
+    col1, col2, col3 = st.columns(3)
+    with col1:
+        st.metric("근로자 부담금", f"₩{worker_fee:,.0f}")
+    with col2:
+        st.metric("사업장 부담금", f"₩{employer_fee:,.0f}")
+    with col3:
+        st.metric("총 부담금", f"₩{total_fee:,.0f}")
+    
+    st.success(f"💰 **월 총 보험료 부담금: ₩{total_fee:,.0f}**")
 
-st.dataframe(df)  # [9] 데이터프레임 표시 - 테이블 형식으로 표현
+# ========== 고용보험 ==========
+elif page == "고용보험":
+    st.header("💼 고용보험")
+    st.markdown("""
+    **2026년 고용보험료율**
+    
+    고용보험은 **실업급여**와 **고용안정·직업능력개발사업**으로 구성됩니다.
+    """)
+    
+    # 실업급여
+    st.subheader("📌 실업급여 (근로자, 사업주 모두)")
+    employment_insurance_df = pd.DataFrame({
+        "구분": ["근로자", "사업주"],
+        "보험료율": ["0.9%", "0.9%"]
+    })
+    st.dataframe(employment_insurance_df, use_container_width=True, hide_index=True)
+    
+    # 고용안정, 직업능력 개발사업
+    st.subheader("📌 고용안정·직업능력개발사업 (사업주만 부담)")
+    stable_employment_data = {
+        "기업 규모": [
+            "150인 미만 기업",
+            "150인 이상 우선지원 대상기업",
+            "150인 이상 ~ 1,000인 미만 기업",
+            "1,000인 이상 기업 및 국가·지방자치단체"
+        ],
+        "사업주 보험료율": ["0.25%", "0.45%", "0.65%", "0.85%"]
+    }
+    stable_df = pd.DataFrame(stable_employment_data)
+    st.dataframe(stable_df, use_container_width=True, hide_index=True)
+    
+    # 계산기
+    st.subheader("💰 고용보험료 계산기")
+    col1, col2 = st.columns(2)
+    
+    with col1:
+        monthly_income = st.number_input("월 소득 (원):", min_value=0, value=3000000, step=100000, key="employment_income")
+    
+    with col2:
+        company_size = st.selectbox("회사 규모:", 
+                                   ["150인 미만", "150인 이상 우선지원 대상", "150~1,000인 미만", "1,000인 이상"],
+                                   key="company_size")
+    
+    # 사업주 부담률 설정
+    stable_rates = {
+        "150인 미만": 0.0025,
+        "150인 이상 우선지원 대상": 0.0045,
+        "150~1,000인 미만": 0.0065,
+        "1,000인 이상": 0.0085
+    }
+    
+    unemployment_rate = 0.009  # 근로자, 사업주 동일
+    stable_rate = stable_rates[company_size]
+    
+    # 근로자 부담
+    worker_fee = monthly_income * unemployment_rate
+    
+    # 사업주 부담
+    employer_unemployment_fee = monthly_income * unemployment_rate
+    employer_stable_fee = monthly_income * stable_rate
+    employer_total_fee = employer_unemployment_fee + employer_stable_fee
+    
+    # 총 부담
+    total_fee = worker_fee + employer_total_fee
+    
+    col1, col2, col3, col4 = st.columns(4)
+    with col1:
+        st.metric("근로자 부담금\n(실업급여)", f"₩{worker_fee:,.0f}")
+    with col2:
+        st.metric("사업주 부담금\n(실업급여)", f"₩{employer_unemployment_fee:,.0f}")
+    with col3:
+        st.metric("사업주 부담금\n(고용안정)", f"₩{employer_stable_fee:,.0f}")
+    with col4:
+        st.metric("총 부담금", f"₩{total_fee:,.0f}")
+    
+    st.success(f"💰 **월 총 보험료 부담금: ₩{total_fee:,.0f}**")
 
-st.table(df)  # [10] 정적 테이블 표시 - 스크롤 불가
+# ========== 산재보험 ==========
+elif page == "산재보험":
+    st.header("⚠️ 산재보험")
+    st.markdown("""
+    **2026년 산재보험료율**
+    
+    산재보험은 **사업장의 산업 분류에 따라 다른 보험료율**이 적용됩니다.
+    
+    - **근로자 부담: 없음** (전액 사업주 부담)
+    - **사업주 부담: 사업장 분류별 보험료율적용**
+    
+    ℹ️ 산재보험료율은 사업장의 업종, 규모, 위험도 등에 따라 결정됩니다.
+    """)
+    
+    # 산재보험료율 예시
+    st.subheader("📊 산재보험료율 예시 (주요 업종)")
+    industry_rates = {
+        "업종": [
+            "사무실 근무 (사무용·금융)",
+            "소매·도매업",
+            "음식·숙박업",
+            "제조업 (경량)",
+            "제조업 (중량)",
+            "건설업",
+            "광업",
+            "운수업"
+        ],
+        "예상보험료율": [
+            "0.6~0.8%",
+            "0.8~1.2%",
+            "1.2~1.5%",
+            "1.5~2.0%",
+            "2.0~2.8%",
+            "2.8~3.5%",
+            "3.5~5.0%",
+            "2.0~3.0%"
+        ]
+    }
+    industry_df = pd.DataFrame(industry_rates)
+    st.dataframe(industry_df, use_container_width=True, hide_index=True)
+    
+    st.warning("""
+    ⚠️ 위의 보험료율은 **참고용 예시**이며, 정확한 보험료율은 다음을 통해 확인하세요:
+    - 근로복지공단 산재보험료율 조회 시스템
+    - 회사의 산재보험 가입증명서
+    - 보험료 징수기관의 공식 공지
+    """)
 
-# ========== 입력 요소 ==========
-
-name = st.text_input("What's your name?")  # [11] 텍스트 입력 필드
-
-age = st.slider("How old are you?", min_value=0, max_value=100, value=25)  # [12] 슬라이더 - 범위 입력
-
-option = st.selectbox("Choose an option:", ["Option 1", "Option 2", "Option 3"])  # [13] 드롭다운 선택 상자
-
-multiselect = st.multiselect("Select multiple items:", ["Item A", "Item B", "Item C", "Item D"])  # [14] 다중 선택 상자
-
-checkbox = st.checkbox("I agree to the terms")  # [15] 체크박스
-
-radio = st.radio("Choose one:", ["Yes", "No", "Maybe"])  # [16] 라디오 버튼 - 단일 선택
-
-number = st.number_input("Enter a number:", value=0)  # [17] 숫자 입력
-
-date = st.date_input("Pick a date:")  # [18] 날짜 선택
-
-time = st.time_input("Pick a time:")  # [19] 시간 선택
-
-text_area = st.text_area("Enter your message:", height=100)  # [20] 여러 줄 텍스트 입력
-
-# ========== 버튼 요소 ==========
-
-if st.button("Click me!"):  # [21] 버튼 - 클릭 시 실행
-    st.write("Button clicked!")
-
-if st.download_button(label="Download CSV", data=df.to_csv(index=False), file_name="data.csv", mime="text/csv"):  # [22] 다운로드 버튼
-    st.write("File downloaded!")
-
-# ========== 정보 표시 요소 ==========
-
-st.success("This is a success message!")  # [23] 성공 메시지 - 초록색
-
-st.info("This is an info message.")  # [24] 정보 메시지 - 파란색
-
-st.warning("This is a warning message!")  # [25] 경고 메시지 - 노란색
-
-st.error("This is an error message!")  # [26] 에러 메시지 - 빨간색
-
-# ========== 시각화 요소 ==========
-
-st.line_chart(pd.DataFrame({'x': range(10), 'y': np.random.randn(10).cumsum()}))  # [27] 라인 차트
-
-st.bar_chart(pd.DataFrame({'A': np.random.randn(10), 'B': np.random.randn(10)}))  # [28] 바 차트
-
-st.area_chart(pd.DataFrame({'A': np.random.randn(20).cumsum(), 'B': np.random.randn(20).cumsum()}))  # [29] 에어리어 차트
-
-# ========== 미디어 요소 ==========
-
-st.image("https://streamlit.io/images/brand/streamlit-mark-color.png", width=200)  # [30] 이미지 표시
-
-st.audio("https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3")  # [31] 오디오 플레이어
-
-st.video("https://www.youtube.com/embed/dQw4w9WgXcQ")  # [32] 비디오 플레이어
-
-# ========== 레이아웃 요소 ==========
-
-col1, col2, col3 = st.columns(3)  # [33] 컬럼 분할 - 좌우 레이아웃
-
-with col1:
-    st.write("Column 1")
-
-with col2:
-    st.write("Column 2")
-
-with col3:
-    st.write("Column 3")
-
-with st.expander("Click to expand"):  # [34] 확장 가능한 섹션 - 클릭하면 펼쳐짐
-    st.write("This content is hidden until expanded!")
-
-with st.container():  # [35] 컨테이너 - 요소들을 그룹화
-    st.write("This is inside a container")
-
-# ========== 진행 상황 표시 ==========
-
-progress_bar = st.progress(0)  # [36] 프로그레스 바
-for i in range(101):
-    progress_bar.progress(i)
-
-st.spinner("Loading...")  # [37] 로딩 스피너 - 작업 진행 중 표시
-
-# ========== 사이드바 ==========
-
-st.sidebar.header("Sidebar Menu")  # [38] 사이드바에 헤더 추가
-
-sidebar_input = st.sidebar.text_input("Sidebar input")  # [39] 사이드바에 입력 요소 추가
-
-sidebar_option = st.sidebar.selectbox("Sidebar select", ["A", "B", "C"])  # [40] 사이드바에 드롭다운 추가
+st.info("""
+💡 **참고사항:**
+- 위의 보험료율은 2026년 기준입니다.
+- 실제 보험료는 월 소득, 회사 규모, 사업장 분류 등에 따라 달라질 수 있습니다.
+- 산재보험료율은 사업장의 업종 및 규모에 따라 별도로 적용됩니다.
+- 정확한 정보는 각 보험 운영기관의 공식 웹사이트를 참고하세요.
+""")
 
